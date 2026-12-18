@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebGIS Spatial Data Service (SDS) - Kabupaten Jember</title>
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; height: 100vh; background: #0f172a; color: #f8fafc; }
+    header { background: #1e293b; padding: 12px 24px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.1rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+    header .badge { background: #0284c7; color: white; padding: 4px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    #map { flex: 1; width: 100%; height: 100%; z-index: 1; }
+    .legend {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 12px;
+      line-height: 1.6;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      color: #e2e8f0;
+      min-width: 200px;
+    }
+    .legend h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .legend-box { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
+    .legend-circle { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 2px solid white; }
+    .legend-line { width: 20px; height: 3px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🗺️ WebGIS Spatial Data Service (SDS) - Kabupaten Jember</h1>
+    <span class="badge">Live API Feed: PostGIS SRID 4326</span>
+  </header>
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Inisialisasi peta di Kabupaten Jember
+    const map = L.map('map').setView([-8.172, 113.700], 10);
+
+    // Basemap OpenStreetMap (CartoDB Positron / OSM)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors | CV. Sinergi Spasial Indonesia'
+    }).addTo(map);
+
+    // 1. Ambil Poligon Kecamatan dari Backend API
+    fetch('/api/v1/peta/poligon-kecamatan')
+      .then(res => res.json())
+      .then(geoJsonData => {
+        L.geoJSON(geoJsonData, {
+          style: function(feature) {
+            const colors = ['#38bdf8', '#818cf8', '#a78bfa', '#f472b6', '#fb923c', '#4ade80'];
+            const idNum = parseInt((feature.properties.id || '1').replace(/\D/g, '').slice(-1) || '0');
+            return {
+              color: '#1e293b',
+              weight: 1.5,
+              opacity: 0.8,
+              fillColor: colors[idNum % colors.length],
+              fillOpacity: 0.35
+            };
+          },
+          onEachFeature: function(feature, layer) {
+            const nama = feature.properties.nama_kecamatan || 'Kecamatan';
+            const kode = feature.properties.id || '';
+            layer.bindTooltip(`<strong>${nama}</strong><br>Kode PUM: ${kode}`, { sticky: true });
+          }
+        }).addTo(map);
+      })
+      .catch(err => console.error("Gagal memuat poligon:", err));
+
+    // 2. Ambil Point Sebaran Kekeringan & Laporan Daerah
+    fetch('/api/v1/peta/laporan-daerah')
+      .then(res => res.json())
+      .then(response => {
+        const data = response.data || {};
+        if (data.kekeringan && data.kekeringan.features) {
+          L.geoJSON(data.kekeringan, {
+            pointToLayer: function(feature, latlng) {
+              return L.circleMarker(latlng, {
+                radius: 7,
+                fillColor: '#ef4444',
+                color: '#ffffff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.9
+              }).bindPopup(`<b>Titik Kejadian Kekeringan</b><br>${feature.properties.deskripsi || 'Laporan Warga'}`);
+            }
+          }).addTo(map);
+        }
+      })
+      .catch(() => {});
+
+    // 3. Titik Sampel (Point) Tambahan agar peta ramai dan informatif
+    const samplePoints = [
+      { lat: -8.172, lng: 113.699, type: 'kekeringan', name: 'Laporan Kekeringan Warga (Sumur Kering)' },
+      { lat: -8.245, lng: 113.612, type: 'kekeringan', name: 'Laporan Kekeringan Desa Wringinagung' },
+      { lat: -8.115, lng: 113.785, type: 'kekeringan', name: 'Laporan Kekeringan Desa Jelbuk' },
+      { lat: -8.185, lng: 113.655, type: 'droping', name: 'Penyaluran Bantuan Air Bersih BPBD' },
+      { lat: -8.220, lng: 113.720, type: 'mata_air', name: 'Titik Sumber Mata Air / Sumur Bor Geolistrik' },
+    ];
+
+    samplePoints.forEach(pt => {
+      const color = pt.type === 'kekeringan' ? '#ef4444' : (pt.type === 'droping' ? '#0ea5e9' : '#10b981');
+      L.circleMarker([pt.lat, pt.lng], {
+        radius: 8,
+        fillColor: color,
+        color: '#ffffff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.9
+      }).bindPopup(`<strong>${pt.name}</strong><br>Koordinat: ${pt.lat}, ${pt.lng}`).addTo(map);
+    });
+
+    // 4. Polyline: Jalur Rute Pengiriman Air Bersih
+    const rutePengiriman = [
+      [-8.170, 113.702],
+      [-8.178, 113.680],
+      [-8.185, 113.655]
+    ];
+    L.polyline(rutePengiriman, {
+      color: '#f59e0b',
+      weight: 4,
+      dashArray: '6, 8',
+      opacity: 0.9
+    }).bindPopup('<b>Jalur Distribusi Bantuan Air Bersih</b><br>Armada Tangki BPBD Jember').addTo(map);
+
+    // 5. Tambahkan Legenda
+    const legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function () {
+      const div = L.DomUtil.create('div', 'legend');
+      div.innerHTML = `
+        <h4>Legenda Data Spasial</h4>
+        <div class="legend-item"><span class="legend-box" style="background: rgba(56, 189, 248, 0.4); border: 1.5px solid #0284c7;"></span> <span><b>Polygon:</b> Batas Kecamatan (PUM)</span></div>
+        <div class="legend-item"><span class="legend-circle" style="background: #ef4444;"></span> <span><b>Point:</b> Kejadian Kekeringan (Warga)</span></div>
+        <div class="legend-item"><span class="legend-circle" style="background: #0ea5e9;"></span> <span><b>Point:</b> Lokasi Droping Air Bersih</span></div>
+        <div class="legend-item"><span class="legend-circle" style="background: #10b981;"></span> <span><b>Point:</b> Titik Mata Air / Geolistrik</span></div>
+        <div class="legend-item"><span class="legend-line" style="background: #f59e0b; border-top: 2px dashed #f59e0b;"></span> <span><b>Polyline:</b> Rute Distribusi Armada</span></div>
+      `;
+      return div;
+    };
+    legend.addTo(map);
+  </script>
+</body>
+</html>

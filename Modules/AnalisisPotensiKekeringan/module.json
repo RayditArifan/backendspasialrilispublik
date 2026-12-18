@@ -1,0 +1,11 @@
+{
+    "name": "AnalisisPotensiKekeringan",
+    "alias": "analisispotensikekeringan",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AnalisisPotensiKekeringan\\Providers\\AnalisisPotensiKekeringanServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,12 @@
+{
+    "name": "Laporan",
+    "alias": "laporan",
+    "description": "Modul Manajemen Laporan Warga/Tamu",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Laporan\\Providers\\LaporanServiceProvider",
+        "Modules\\Laporan\\Providers\\RouteServiceProvider"
+    ],
+    "files": []
+}

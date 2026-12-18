@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/analisispotensikekeringan",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\AnalisisPotensiKekeringan\\": "app/",
+            "Modules\\AnalisisPotensiKekeringan\\Database\\Factories\\": "database/factories/",
+            "Modules\\AnalisisPotensiKekeringan\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\AnalisisPotensiKekeringan\\Tests\\": "tests/"
+        }
+    }
+}

@@ -1,0 +1,71 @@
+name: Pre-Deploy Quality & Build Check
+
+on:
+  push:
+    branches:
+      - main
+      - modul-potensi-kekeringan
+  pull_request:
+    branches:
+      - main
+      - modul-potensi-kekeringan
+
+jobs:
+  pre-deploy-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, gd, intl, fileinfo, mbstring, xml, bcmath, zip
+          coverage: none
+
+      - name: Validate Composer manifest
+        run: composer validate --no-check-publish
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: PHP syntax lint across application and modules
+        run: find app bootstrap config database Modules routes tests -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Prepare environment and storage directories
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan jwt:secret --force
+          mkdir -p storage/api-docs
+          php artisan storage:link
+
+      - name: Generate and validate OpenAPI Swagger specification
+        run: |
+          php artisan l5-swagger:generate
+          php -r 'json_decode(file_get_contents("storage/api-docs/api-docs.json"), false, 512, JSON_THROW_ON_ERROR); echo "OpenAPI JSON valid." . PHP_EOL;'
+
+      - name: Verify production config, route, and event caching
+        run: |
+          php artisan config:cache
+          php artisan route:cache
+          php artisan event:cache
+          php artisan route:list --path=api/v1
+          php artisan config:clear
+          php artisan route:clear
+          php artisan event:clear
+
+      - name: Audit deployment configuration parity
+        run: |
+          php -r '
+          $modules = json_decode(file_get_contents("modules_statuses.json"), true, 512, JSON_THROW_ON_ERROR);
+          echo "Active modules: " . implode(", ", array_keys(array_filter($modules))) . PHP_EOL;
+          $env = file_get_contents(".env.example");
+          if (!str_contains($env, "DB_CONNECTION=pgsql")) {
+              fwrite(STDERR, ".env.example must default to DB_CONNECTION=pgsql\n");
+              exit(1);
+          }
+          echo "Pre-deploy environment check passed." . PHP_EOL;
+          '

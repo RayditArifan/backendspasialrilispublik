@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cara Memakai Swagger UI — API Sinergi Spasial</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2330;
+    --line: #2b3442;
+    --ink: #e6edf3;
+    --ink-dim: #9aa7b6;
+    --accent: #4ade80;
+    --accent-2: #60a5fa;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --violet: #c084fc;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f8fa;
+      --panel: #ffffff;
+      --panel-2: #f0f3f7;
+      --line: #d7dee7;
+      --ink: #15202b;
+      --ink-dim: #55636f;
+      --accent: #148f4b;
+      --accent-2: #1d63c9;
+      --warn: #a16207;
+      --danger: #c02b2b;
+      --violet: #7c3aed;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 20px 80px; }
+  header.hero {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(900px 220px at 12% -30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent),
+      radial-gradient(700px 240px at 92% 0%, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent),
+      var(--panel);
+    padding: 34px 30px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin: 0 0 12px;
+  }
+  h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 .grad { background: linear-gradient(92deg, var(--accent), var(--accent-2) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: var(--ink-dim); max-width: 68ch; margin: 0; font-size: 17px; }
+  .url-chip {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 18px;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 16px; font-family: var(--mono); font-size: 13px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+
+  h2 {
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ink-dim); margin: 54px 0 8px; font-weight: 700;
+    display: flex; align-items: center; gap: 12px;
+  }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  h3 { font-size: 19px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--ink-dim); }
+  small { color: var(--ink-dim); }
+  code, .mono { font-family: var(--mono); font-size: 0.9em; }
+  code {
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 6px; padding: 1px 6px;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  pre {
+    background: var(--panel-2); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 12px 0;
+    font-family: var(--mono); font-size: 13px; line-height: 1.55;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  pre code { background: none; border: 0; padding: 0; white-space: inherit; }
+
+  .grid { display: grid; gap: 16px; }
+  .cards-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .cards-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .step-card { position: relative; padding-top: 44px; }
+  .badge-num {
+    position: absolute; top: 16px; left: 18px;
+    width: 30px; height: 30px; border-radius: 9px;
+    display: grid; place-items: center; font-weight: 700; font-size: 14px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .badge-num.blue { background: color-mix(in srgb, var(--accent-2) 18%, transparent); color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 40%, transparent); }
+  .badge-num.violet { background: color-mix(in srgb, var(--violet) 18%, transparent); color: var(--violet); border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+  .card h3 { margin-top: 0; }
+
+  /* ── Mock UI ─────────────────────────────────────────── */
+  .mock {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .mock-bar {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    border-bottom: 1px solid var(--line); background: var(--panel-2);
+    font-family: var(--mono); font-size: 12px; color: var(--ink-dim);
+  }
+  .mock-dots { display: flex; gap: 5px; margin-right: 6px; }
+  .mock-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: block; }
+  .mock-body { padding: 16px; }
+  .mock-title { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+  .mock-sub { font-family: var(--mono); font-size: 12px; color: var(--accent-2); margin-bottom: 12px; }
+  .mock-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .mock-select, .mock-btn {
+    border: 1px solid var(--line); background: var(--panel-2); border-radius: 8px;
+    padding: 7px 12px; font-size: 13px; font-family: var(--mono);
+  }
+  .mock-btn.auth { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .mock-tag { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px dashed var(--line); }
+  .mock-tag b { font-size: 17px; }
+  .mock-op {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; margin-top: 8px;
+    background: var(--panel-2);
+  }
+  .verb { font: 700 11px/1 var(--mono); padding: 5px 9px; border-radius: 5px; color: #06210f; background: var(--accent); }
+  .verb.post { background: var(--accent-2); color: #04152e; }
+  .verb.del { background: var(--danger); color: #2b0505; }
+  .verb.patch { background: var(--warn); color: #2a1c02; }
+  .op-path { font-family: var(--mono); font-size: 13px; }
+  .caret { color: var(--ink-dim); }
+
+  /* annotation list */
+  .notes { counter-reset: n; margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .notes li { position: relative; padding-left: 40px; font-size: 14.5px; color: var(--ink-dim); }
+  .notes li::before {
+    counter-increment: n; content: counter(n);
+    position: absolute; left: 0; top: 2px; width: 26px; height: 26px;
+    display: grid; place-items: center; border-radius: 8px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--accent); font: 700 12px/1 var(--mono);
+  }
+  .notes li b { color: var(--ink); }
+
+  /* ── Token flow diagram ──────────────────────────────── */
+  .flow {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 16px; overflow-x: auto;
+  }
+  .flow svg { display: block; min-width: 660px; width: 100%; height: auto; }
+  .flow .box { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.5; rx: 12; }
+  .flow .box.hi { stroke: var(--accent); filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 35%, transparent)); }
+  .flow .box.blue { stroke: var(--accent-2); }
+  .flow .lbl { fill: var(--ink); font: 600 13px var(--mono); }
+  .flow .sub { fill: var(--ink-dim); font: 11px var(--mono); }
+  .flow .arrow { stroke: var(--accent-2); stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+  .flow .tagtxt { fill: var(--ink-dim); font: 11px var(--mono); }
+  @media (prefers-reduced-motion: no-preference) {
+    .flow .dash { animation: dashmove 1.6s linear infinite; }
+  }
+  @keyframes dashmove { to { stroke-dashoffset: -24; } }
+
+  /* ── Tabs (steps) ────────────────────────────────────── */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    cursor: pointer; border: 1px solid var(--line); background: var(--panel);
+    color: var(--ink-dim); border-radius: 999px; padding: 8px 15px; font-size: 13.5px;
+    font-family: inherit; transition: background .15s, color .15s, border-color .15s;
+  }
+  .tab:hover { color: var(--ink); border-color: var(--accent-2); }
+  .tab[aria-selected="true"] {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    border-color: var(--accent); color: var(--accent); font-weight: 600;
+  }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .panel[hidden] { display: none; }
+  .panel ol { margin: 10px 0 0; padding-left: 22px; }
+  .panel ol li { margin-bottom: 8px; }
+
+  /* ── tables ──────────────────────────────────────────── */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.mono, td .mono { white-space: nowrap; }
+  th { color: var(--ink-dim); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  tbody tr:hover { background: color-mix(in srgb, var(--accent-2) 7%, transparent); }
+  td .mono { font-size: 13px; }
+  .pill {
+    display: inline-block; font: 700 11px/1 var(--mono); padding: 5px 9px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-dim);
+  }
+  .pill.sadm { color: var(--violet); border-color: color-mix(in srgb, var(--violet) 45%, transparent); }
+  .pill.ptg { color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 45%, transparent); }
+  .pill.wrg { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+  /* ── callouts ────────────────────────────────────────── */
+  .callout {
+    border: 1px solid var(--line); border-left: 4px solid var(--warn);
+    background: var(--panel); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px;
+  }
+  .callout.danger { border-left-color: var(--danger); }
+  .callout.info { border-left-color: var(--accent-2); }
+  .callout.ok { border-left-color: var(--accent); }
+  .callout h4 { margin: 0 0 6px; font-size: 15.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .callout p:last-child { margin-bottom: 0; }
+  .sev { font: 700 10.5px/1 var(--mono); letter-spacing: .06em; padding: 4px 8px; border-radius: 6px; background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .sev.danger { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+  .sev.info { background: color-mix(in srgb, var(--accent-2) 18%, transparent); color: var(--accent-2); }
+
+  /* ── tag chart ───────────────────────────────────────── */
+  .chart { display: grid; gap: 9px; }
+  .chart-row { display: grid; grid-template-columns: minmax(140px, 190px) 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+  .bar { height: 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  .bar.violet span { background: linear-gradient(90deg, var(--violet), var(--accent-2)); }
+  .count { font: 700 12.5px var(--mono); color: var(--ink-dim); min-width: 24px; text-align: right; }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+  .kv dt { color: var(--ink-dim); font-family: var(--mono); font-size: 13px; }
+  .kv dd { margin: 0; }
+
+  details { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 12px 16px; margin-bottom: 10px; }
+  details[open] { border-color: color-mix(in srgb, var(--accent-2) 40%, var(--line)); }
+  summary { cursor: pointer; font-weight: 600; }
+  summary::marker { color: var(--accent); }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink-dim); font-size: 14px; }
+  a { color: var(--accent-2); }
+  a:focus-visible, .tab:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+  }
+  @media (max-width: 640px) {
+    .chart-row { grid-template-columns: 1fr auto; }
+    .chart-row .bar { grid-column: 1 / -1; order: 3; }
+    .wrap { padding: 24px 14px 64px; }
+    header.hero { padding: 26px 20px; }
+    .mock-body, .panel { padding: 16px; }
+    h2 { margin-top: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Sinergi Spasial · Backend</p>
+    <h1>Cara memakai <span class="grad">Swagger UI</span> untuk mengetes API</h1>
+    <p class="lede">Semua endpoint <code>/api/v1/**</code> sudah terdokumentasi di dalam kontroller. Artinya kamu bisa mengirim permintaan sungguhan — termasuk login, upload foto, dan simulasi peran — tanpa menulis satu baris kode.</p>
+    <div class="url-chip"><span class="dot" aria-hidden="true"></span> http://127.0.0.1:8000/api/documentation</div>
+  </header>
+
+  <!-- ── TL;DR ─────────────────────────────────────────── -->
+  <h2>Versi tercepat (3 menit)</h2>
+  <div class="grid cards-3">
+    <article class="card step-card">
+      <span class="badge-num" aria-hidden="true">1</span>
+      <h3>Login untuk dapat token</h3>
+      <p class="muted">Buka grup <b>Authentication</b> → <code>POST /api/v1/login</code> → <b>Try it out</b> → <b>Execute</b>.</p>
+      <pre><code>{
+  "email": "superadmin@sinergispasial.id",
+  "password": "password"
+}</code></pre>
+      <p class="muted">Salin nilai <code>data.access_token</code> dari Response body.</p>
+    </article>
+
+    <article class="card step-card">
+      <span class="badge-num blue" aria-hidden="true">2</span>
+      <h3>Tempel ke tombol Authorize</h3>
+      <p class="muted">Klik <b>Authorize</b> di kanan atas, tempel token <b>apa adanya</b> — tanpa kata <code>Bearer</code>. UI menambahkannya sendiri.</p>
+      <p class="muted">Karena <code>L5_SWAGGER_UI_PERSIST_AUTHORIZATION=true</code>, token tidak hilang saat halaman di-refresh.</p>
+    </article>
+
+    <article class="card step-card">
+      <span class="badge-num violet" aria-hidden="true">3</span>
+      <h3>Coba endpoint ber-token</h3>
+      <p class="muted">Buka <b>Profil</b> → <code>GET /api/v1/me</code> → <b>Try it out</b> → <b>Execute</b>. Balasan <code>200</code> berisi data akunmu.</p>
+      <p class="muted">Panel respons juga menampilkan perintah <code>curl</code> setara, siap disalin ke terminal.</p>
+    </article>
+  </div>
+
+  <!-- ── Peta layar ────────────────────────────────────── -->
+  <h2>Peta layar: apa yang harus diklik</h2>
+  <div class="mock reveal">
+    <div class="mock-bar"><span class="mock-dots"><i></i><i></i><i></i></span> /api/documentation</div>
+    <div class="mock-body">
+      <div class="mock-title">API Sinergi Spasial Backend</div>
+      <div class="mock-sub">http://127.0.0.1:8000/docs?api-docs.json</div>
+      <div class="mock-row">
+        <span class="mock-select">http://127.0.0.1:8000 — Server API Utama ▾</span>
+        <span class="mock-btn auth">🔓 Authorize</span>
+      </div>
+      <div class="mock-tag">
+        <b>Authentication</b>
+        <span class="caret">▴ &nbsp; Registrasi, login, lupa/atur ulang password…</span>
+      </div>
+      <div class="mock-op"><span class="verb post">POST</span><span class="op-path">/api/v1/login</span><span class="caret">▾</span></div>
+      <div class="mock-op"><span class="verb">GET</span><span class="op-path">/api/v1/me</span><span class="caret">▾</span></div>
+      <div class="mock-op"><span class="verb patch">PATCH</span><span class="op-path">/api/v1/profile</span><span class="caret">▾</span></div>
+    </div>
+  </div>
+  <ol class="notes">
+    <li><b>Pemilih server.</b> Harus sama dengan host yang benar-benar hidup. Kalau kamu memakai <code>php artisan serve</code>, pastikan <code>L5_SWAGGER_CONST_HOST=http://127.0.0.1:8000</code>, lalu jalankan <code>php artisan config:clear</code>.</li>
+    <li><b>Authorize.</b> Sekali klik, token dipakai untuk <em>semua</em> endpoint yang bertanda gembok.</li>
+    <li><b>Grup tag.</b> 11 kelompok: Authentication, Profil, Admin - Pengguna, Admin - Log Audit, Master Data Wilayah, Geocoding, Peta Spasial, Laporan Kekeringan, Droping Air, Geolistrik, Survei Lapangan. Klik untuk membuka daftar endpointnya; kotak <b>Filter by tag</b> di atas mempercepat pencarian.</li>
+    <li><b>Buka satu operasi</b> → tombol <b>Try it out</b> → isi body (contohnya sudah terisi otomatis dari anotasi) → <b>Execute</b>.</li>
+    <li><b>Panel respons</b> menampilkan status, isi balasan, dan perintah <code>curl</code> yang setara.</li>
+    <li><b>Endpoint lama</b> (<code>/api/v1/auth/login</code> dan sejenisnya) tampil tercoret sebagai <em>deprecated</em> agar tidak dipakai untuk fitur baru.</li>
+  </ol>
+
+  <!-- ── Diagram token ─────────────────────────────────── -->
+  <h2>Alur token, sekali lihat</h2>
+  <div class="flow reveal">
+    <svg viewBox="0 0 760 190" role="img" aria-label="Diagram alur: login menghasilkan access_token, token ditempel ke tombol Authorize, lalu Swagger UI mengirim header Authorization Bearer ke endpoint berikutnya.">
+      <defs>
+        <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="currentColor" style="color: var(--accent-2)"></path>
+        </marker>
+      </defs>
+
+      <rect class="box blue" x="12" y="52" width="150" height="66"></rect>
+      <text class="lbl" x="30" y="80">POST /login</text>
+      <text class="sub" x="30" y="99">email + password</text>
+
+      <path class="arrow dash" d="M164 85 H232" stroke-dasharray="6 6"></path>
+
+      <rect class="box hi" x="236" y="52" width="176" height="66"></rect>
+      <text class="lbl" x="252" y="80">access_token</text>
+      <text class="sub" x="252" y="99">contoh: 1|Hq6sc…b153</text>
+
+      <path class="arrow dash" d="M414 85 H482" stroke-dasharray="6 6"></path>
+
+      <rect class="box" x="486" y="52" width="150" height="66"></rect>
+      <text class="lbl" x="502" y="80">Authorize</text>
+      <text class="sub" x="502" y="99">tempel token</text>
+
+      <path class="arrow" d="M661 85 C700 85 704 130 660 138 H150 C104 138 100 122 132 112"></path>
+      <text class="tagtxt" x="300" y="158">setiap permintaan berikutnya: Authorization: Bearer &lt;token&gt;</text>
+    </svg>
+  </div>
+  <p class="muted" style="margin-top:12px">Kata <code>Bearer</code> tidak perlu kamu tulis. Skema keamanan <code>sanctum</code> bertipe <code>http</code>/<code>bearer</code>, jadi UI menambahkannya otomatis; menuliskan <code>Bearer xxx</code> justru membuat header menjadi <code>Bearer Bearer xxx</code> dan ditolak.</p>
+
+  <!-- ── Stepper ───────────────────────────────────────── -->
+  <h2>Langkah demi langkah per kebutuhan</h2>
+  <div class="tabs" role="tablist" aria-label="Skenario penggunaan">
+    <button class="tab" role="tab" aria-selected="true" data-panel="p1">Uji cepat</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="p2">Kirim body JSON</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="p3">Upload foto / berkas</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="p4">Uji hak akses peran</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="p5">Alur laporan penuh</button>
+  </div>
+
+  <section class="panel" id="p1" role="tabpanel">
+    <h3>Uji cepat: server hidup atau tidak?</h3>
+    <ol>
+      <li><code>php artisan migrate --force</code> lalu <code>php artisan db:seed --force</code> — mengisi 31 kecamatan, 248 desa, dan 3 akun uji.</li>
+      <li><code>php artisan l5-swagger:generate</code> (atau <code>composer swagger</code>) — menulis ulang <code>storage/api-docs/api-docs.json</code>.</li>
+      <li><code>php artisan serve --host=127.0.0.1 --port=8000</code>, lalu buka <code>/api/documentation</code>.</li>
+      <li>Buka <b>Peta Spasial</b> → <code>GET /api/v1/peta/laporan-daerah</code> → <b>Execute</b>. Endpoint ini publik, jadi tidak butuh token dan langsung membuktikan aplikasi + PostGIS sehat.</li>
+      <li>Cek juga <code>GET /api/v1/desa?per_page=5</code>: totalnya harus <b>248</b>. Kalau <b>0</b>, seeder belum dijalankan dan hampir semua endpoint berbasis wilayah akan menolak permintaan.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="p2" role="tabpanel" hidden>
+    <h3>Mengisi body JSON</h3>
+    <ol>
+      <li>Klik sebuah operasi (mis. <code>POST /api/v1/admin/users</code>) → <b>Try it out</b>.</li>
+      <li>Editor body muncul dengan contoh terisi otomatis. Ubah nilainya sesuka hati — klik <b>Reset</b> untuk kembali ke contoh.</li>
+      <li>Perhatikan <em>required</em>: field bertanda bintang wajib. Contoh: <code>id_role=ptg</code> mewajibkan <code>id_desa</code> dan <code>lokasi</code>; <code>id_role=adm</code> justru melarang keduanya.</li>
+      <li>Klik <b>Execute</b>, lalu baca status dan pesan galatnya di bawah.</li>
+    </ol>
+    <p class="muted">Untuk <code>id_desa</code>, cara paling cepat mendapat UUID yang benar: jalankan <code>GET /api/v1/wilayah/resolve?lat=-8.1686&amp;lng=113.7020</code>, salin <code>data.id_desa</code>. Titik itu harus benar-benar berada di dalam poligon desa, kalau tidak akan muncul <code>422</code>.</p>
+  </section>
+
+  <section class="panel" id="p3" role="tabpanel" hidden>
+    <h3>Menguji unggah berkas</h3>
+    <ol>
+      <li>Endpoint yang menerima berkas: <code>POST /api/v1/laporan-kekeringan</code> dan <code>/laporan-droping-air</code> (<code>foto[]</code>), <code>/laporan-geolistrik</code> (<code>foto[]</code>), setiap <code>…/feedback</code> (<code>lampiran[]</code>), serta <code>/survei-lapangan</code> dan <code>/laporan-geolistrik/{id}/survei</code> (<code>dokumentasi</code>).</li>
+      <li>Klik <b>Try it out</b>; pada field bertipe file klik <b>Add string item</b> bila berupa array, lalu pilih berkas lewat ikon unggah.</li>
+      <li>Batasan yang berlaku: JPEG/PNG/WebP (PDF untuk lampiran), maksimal <b>5 MB</b> per berkas, dan maksimal 3–5 berkas per permintaan.</li>
+    </ol>
+    <p class="muted">Kalau perlu versi terminal, curl berikut sudah terbukti bekerja:</p>
+    <pre><code>curl -X POST http://127.0.0.1:8000/api/v1/laporan-geolistrik/$ID/survei \
+  -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' \
+  -F "tanggal_survei=2026-09-29" \
+  -F "catatan_hasil=Akuifer pada kedalaman 60 meter" \
+  -F "dokumentasi=@berkas.png;type=image/png" \
+  -F 'titik_mata_air[0][coordinates][]=113.7021' \
+  -F 'titik_mata_air[0][coordinates][]=-8.1687' \
+  -F 'titik_mata_air[0][keterangan]=Potensi akuifer'</code></pre>
+    <p class="muted">Jangan menambahkan header <code>Content-Type: application/json</code> pada permintaan multipart — curl akan gagal mengirim berkasnya.</p>
+  </section>
+
+  <section class="panel" id="p4" role="tabpanel" hidden>
+    <h3>Menguji hak akses peran</h3>
+    <p class="muted">Token menentukan siapa kamu. Cara menguji cepat: login sebagai satu peran, tempel tokennya, lalu ulangi permintaan yang sama.</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Percobaan</th><th>Hasil yang benar</th></tr></thead>
+      <tbody>
+        <tr><td>Token <span class="pill wrg">wrg</span> → <code>GET /admin/users</code></td><td><code>403</code> — hanya Admin BPBD &amp; Super Admin</td></tr>
+        <tr><td>Token <span class="pill wrg">wrg</span> → buka permohonan droping air milik orang lain</td><td><code>403</code></td></tr>
+        <tr><td>Token <span class="pill wrg">wrg</span> → <code>POST /survei-lapangan</code></td><td><code>403</code> — hanya <code>ptg</code>/<code>adm</code></td></tr>
+        <tr><td>Token <span class="pill wrg">wrg</span> → <code>POST /laporan-kekeringan/{id}/feedback</code></td><td><code>403</code> — hanya Admin BPBD</td></tr>
+        <tr><td>Token <span class="pill sadm">sadm</span> → <code>POST /admin/users</code> dengan <code>id_role=adm</code> + <code>id_desa</code></td><td><code>422</code> "Role admin tidak boleh memiliki wilayah desa"</td></tr>
+        <tr><td>Token <span class="pill sadm">sadm</span> → hapus akunnya sendiri</td><td><code>422</code> "Akun sendiri tidak dapat dihapus."</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted" style="margin-top:12px">Tidak ada akun <code>adm</code> dari seeder. Untuk menguji alur verifikasi, buat dulu lewat <code>POST /api/v1/admin/users</code> dengan <code>id_role=adm</code> (tanpa <code>id_desa</code> dan <code>lokasi</code>), lalu login memakai akun itu.</p>
+  </section>
+
+  <section class="panel" id="p5" role="tabpanel" hidden>
+    <h3>Alur laporan kekeringan sampai survei</h3>
+    <ol>
+      <li><code>POST /api/v1/laporan-kekeringan</code> <b>tanpa token</b> — sebagai tamu, <code>nama_pelapor</code> dan <code>kontak_pelapor</code> wajib. Sukses <code>201</code>. Salin <code>data.id</code>.</li>
+      <li>Login <span class="pill sadm">sadm</span> → beri feedback <code>diterima</code>. <small>Catatan: saat ini hanya akun <code>adm</code> yang lolos di sini; <code>sadm</code> mendapat <code>403</code> karena bug yang sudah dilaporkan di runbook.</small></li>
+      <li>Login <span class="pill ptg">ptg</span> → <code>POST /api/v1/survei-lapangan</code> dengan <code>id_laporan</code>, tanggal, kondisi, hasil, dan berkas <code>dokumentasi</code>. <small>Saat ini endpoint ini selalu gagal <code>500</code> — lihat catatan di bawah.</small></li>
+      <li>Uji jalur negatif: beri feedback <code>ditolak</code> pada laporan lain, lalu coba buat survei untuk laporan itu → <code>422</code> "Survei hanya bisa dibuat untuk laporan yang berstatus \"diterima\"."</li>
+      <li>Verifikasi hasilnya di <code>GET /api/v1/laporan-kekeringan?per_page=5</code>, <code>GET /api/v1/survei-lapangan</code>, dan layer peta <code>GET /api/v1/peta/laporan-daerah</code>.</li>
+    </ol>
+  </section>
+
+  <!-- ── Kredensial ────────────────────────────────────── -->
+  <h2>Akun uji dari seeder</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Peran</th><th>Email</th><th>Password</th><th>ID</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill sadm">sadm</span> Super Admin</td><td class="mono">superadmin@sinergispasial.id</td><td class="mono">password</td><td class="mono">SAD20260900000000001</td></tr>
+      <tr><td><span class="pill ptg">ptg</span> Petugas Lapangan</td><td class="mono">petugas@sinergispasial.id</td><td class="mono">password</td><td class="mono">PTG20260900000000001</td></tr>
+      <tr><td><span class="pill wrg">wrg</span> Warga</td><td class="mono">warga@sinergispasial.id</td><td class="mono">password</td><td class="mono">WRG20260900000000001</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ── JSON vs multipart ─────────────────────────────── -->
+  <h2>Kapan JSON, kapan multipart</h2>
+  <div class="grid cards-2">
+    <article class="card">
+      <h3><span class="verb post">POST</span> application/json</h3>
+      <p class="muted">Pilihan default UI. Pakai ini bila tidak ada berkas yang diunggah, dan kirim <code>lokasi</code> sebagai objek GeoJSON utuh:</p>
+      <pre><code>"lokasi": {
+  "type": "Point",
+  "coordinates": [113.7020, -8.1686]
+}</code></pre>
+      <p class="muted">Urutan koordinat selalu <b>[longitude, latitude]</b> — tertukar berarti titiknya jatuh di Somalia dan akan ditolak.</p>
+    </article>
+    <article class="card">
+      <h3><span class="verb">FORM</span> multipart/form-data</h3>
+      <p class="muted">Wajib begitu ada <code>foto</code>, <code>lampiran</code>, atau <code>dokumentasi</code>. Batas 5 MB per berkas.</p>
+      <p class="muted">Pada <code>/register</code>, <code>/profile</code>, dan <code>/admin/users</code>, kolom <code>lokasi</code> boleh dikirim sebagai <b>string JSON</b> karena FormRequest-nya mem-parse ulang nilai itu di <code>prepareForValidation()</code>.</p>
+      <p class="muted">Tidak berlaku untuk <code>/survei-lapangan</code>: di sana string JSON ditolak <code>422</code> "The lokasi field must be an array", sehingga harus dikirim sebagai field bersarang (<code>lokasi[type]</code>, <code>lokasi[coordinates][]</code>) — biasanya lewat curl.</p>
+    </article>
+  </div>
+
+  <!-- ── Jebakan ───────────────────────────────────────── -->
+  <h2>Jebakan yang sudah terverifikasi</h2>
+
+  <div class="callout danger reveal">
+    <h4>Endpoint ber-token tanpa Authorization bisa menjawab <code>500</code>, bukan <code>401</code> <span class="sev danger">BUG</span></h4>
+    <p class="muted">Swagger UI mengirim <code>accept: */*</code>. Tanpa header <code>Accept: application/json</code>, middleware <code>auth</code> mencoba mengalihkan ke rute <code>login</code> yang tidak ada di aplikasi API-only ini, sehingga muncul <code>Route [login] not defined.</code></p>
+    <p class="muted"><b>Cara kerja di sekitar bug:</b> klik <b>Authorize</b> dulu supaya token terkirim, atau uji lewat curl dengan <code>-H 'Accept: application/json'</code> untuk memperoleh <code>401</code> yang benar.</p>
+  </div>
+
+  <div class="callout danger reveal">
+    <h4><code>POST /api/v1/survei-lapangan</code> selalu <code>500</code> <span class="sev danger">BUG</span></h4>
+    <p class="muted">Kolom <code>survei_lapangan.lokasi</code> bersifat NOT NULL, tetapi nilai geometri baru ditulis lewat <code>UPDATE</code> sesudah <code>CREATE</code> — jadi INSERT selalu gagal lebih dulu. Jangan pakai kegagalan endpoint ini sebagai bukti aplikasi rusak secara umum; laporkan sebagai bug modul survei lapangan.</p>
+  </div>
+
+  <div class="callout reveal">
+    <h4>Rate limit cepat habis — dan <code>429</code> membocorkan stack trace <span class="sev">PERHATIAN</span></h4>
+    <dl class="kv">
+      <dt>login</dt><dd>5 percobaan / menit (per IP + email)</dd>
+      <dt>register</dt><dd>5 / menit per IP</dd>
+      <dt>password/forgot</dt><dd>2 per 30 menit per IP</dd>
+      <dt>password/reset</dt><dd>5 / menit per IP</dd>
+      <dt>endpoint ber-token</dt><dd>60 / menit</dd>
+    </dl>
+    <p class="muted" style="margin-top:10px">Mengembalikan kuota tanpa mengubah kode: <code>php artisan cache:clear</code>. Saat <code>APP_DEBUG=true</code>, balasan <code>429</code> menyertakan jejak lengkap — set <code>APP_DEBUG=false</code> bila hasilnya ditunjukkan ke pihak luar.</p>
+  </div>
+
+  <div class="callout info reveal">
+    <h4>Lupa password: tokennya diambil dari log <span class="sev info">TIPS</span></h4>
+    <p class="muted">Karena <code>MAIL_MAILER=log</code>, jalankan <code>POST /api/v1/password/forgot</code> lalu ambil tokennya:</p>
+    <pre><code>grep -o "token=[A-Za-z0-9]\{20,\}" storage/logs/laravel.log | tail -1</code></pre>
+    <p class="muted">Tempel nilai setelah <code>token=</code> ke <code>POST /api/v1/password/reset</code> bersama <code>email</code>, <code>password</code>, dan <code>password_confirmation</code>. Token hanya bisa dipakai sekali (<code>422</code> bila diulang).</p>
+  </div>
+
+  <div class="callout ok reveal">
+    <h4>Ubah email = semua sesi logout <span class="sev info">PERILAKU</span></h4>
+    <p class="muted">Mengganti <code>email</code> lewat <code>POST /api/v1/profile</code> atau <code>/admin/users/{user}</code> akan mencabut seluruh token akun. Token yang sedang kamu pakai ikut mati, jadi siapkan langkah login ulang saat mengujinya.</p>
+  </div>
+
+  <!-- ── Isi spec ─────────────────────────────────────── -->
+  <h2>Isi spesifikasi saat ini</h2>
+  <div class="card reveal">
+    <div class="chart">
+      <div class="chart-row"><span>Authentication</span><span class="bar"><span style="width:83%"></span></span><span class="count">10</span></div>
+      <div class="chart-row"><span>Admin - Pengguna</span><span class="bar"><span style="width:58%"></span></span><span class="count">7</span></div>
+      <div class="chart-row"><span>Peta Spasial</span><span class="bar"><span style="width:50%"></span></span><span class="count">6</span></div>
+      <div class="chart-row"><span>Droping Air</span><span class="bar"><span style="width:50%"></span></span><span class="count">6</span></div>
+      <div class="chart-row"><span>Geolistrik</span><span class="bar"><span style="width:50%"></span></span><span class="count">6</span></div>
+      <div class="chart-row"><span>Profil</span><span class="bar"><span style="width:33%"></span></span><span class="count">4</span></div>
+      <div class="chart-row"><span>Laporan Kekeringan</span><span class="bar"><span style="width:33%"></span></span><span class="count">4</span></div>
+      <div class="chart-row"><span>Survei Lapangan</span><span class="bar"><span style="width:25%"></span></span><span class="count">3</span></div>
+      <div class="chart-row"><span>Master Data Wilayah</span><span class="bar violet"><span style="width:17%"></span></span><span class="count">2</span></div>
+      <div class="chart-row"><span>Geocoding</span><span class="bar violet"><span style="width:17%"></span></span><span class="count">2</span></div>
+      <div class="chart-row"><span>Admin - Log Audit</span><span class="bar violet"><span style="width:9%"></span></span><span class="count">1</span></div>
+    </div>
+    <p class="muted" style="margin:16px 0 0"><b>51 operasi</b> dalam <b>39 path</b>, 11 tag, 39 komponen schema, 18 parameter, dan 6 respons bersama. Dua rute <code>api/v1/masterdatas</code> sengaja tidak didokumentasikan karena masih berupa stub.</p>
+  </div>
+
+  <h2>Kalau dokumentasi ingin diperbarui</h2>
+  <div class="grid cards-2">
+    <article class="card">
+      <h3>Setelah mengubah rute</h3>
+      <ol style="margin:8px 0 0; padding-left:20px;" class="muted">
+        <li>Tambah atau ubah atribut <code>#[OA\...]</code> di method kontroller.</li>
+        <li>Jalankan <code>composer swagger</code>.</li>
+        <li>Cocokkan jumlah path dengan <code>php artisan route:list --path=api/v1</code>.</li>
+        <li><code>./vendor/bin/pint --test</code> pada berkas yang diubah.</li>
+      </ol>
+    </article>
+    <article class="card">
+      <h3>Di mana komponennya</h3>
+      <dl class="kv">
+        <dt>app/OpenApi/Schemas.php</dt><dd>39 schema yang dipakai ulang</dd>
+        <dt>app/OpenApi/Parameters.php</dt><dd>18 parameter query/path</dd>
+        <dt>app/OpenApi/Responses.php</dt><dd>401, 403, 404, 422, 429, 500</dd>
+        <dt>app/OpenApi/Tags.php</dt><dd>daftar tag &amp; deskripsinya</dd>
+      </dl>
+    </article>
+  </div>
+
+  <footer>
+    <p>Penjelasan ini merangkum <a href="../docs/API_TESTING_SWAGGER.md">docs/API_TESTING_SWAGGER.md</a>, yang memuat urutan skenario lengkap, tabel hasil verifikasi (21 dari 23 skenario PASS), dan lima temuan bug beserta usulan perbaikannya.</p>
+    <p class="muted">Semua angka dan perilaku di halaman ini berasal dari pengujian nyata pada 29 September 2026 terhadap database dev yang sudah di-seed (248 desa, 31 kecamatan, 3 akun uji).</p>
+  </footer>
+</div>
+
+<script>
+  // Tab skenario
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+      document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== tab.dataset.panel; });
+    });
+  });
+
+  // Reveal saat di-scroll (dilewati bila pengguna memilih reduce motion)
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    targets.forEach(el => io.observe(el));
+  }
+</script>
+</body>
+</html>

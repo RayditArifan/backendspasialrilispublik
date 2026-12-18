@@ -1,0 +1,76 @@
+name: Laravel Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - habib
+      - modul-potensi-kekeringan
+  pull_request:
+    branches:
+      - main
+      - habib
+      - modul-potensi-kekeringan
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: backendspasial_testing
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, gd, intl, fileinfo, mbstring, xml, bcmath, zip
+          coverage: none
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan storage:link
+
+      - name: Run database migrations (testing)
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: backendspasial_testing
+          DB_USERNAME: postgres
+          DB_PASSWORD: password
+        run: php artisan migrate --force --no-interaction
+
+      - name: Run PHPUnit test suite
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: backendspasial_testing
+          DB_USERNAME: postgres
+          DB_PASSWORD: password
+          JWT_SECRET: ci-testing-jwt-secret-key-32-characters-long
+        run: php artisan test
